@@ -35,4 +35,45 @@ This stays in the foreground, so run it in the background and wait for the `Loca
 - **A bug fix that a browser can show**: also a test that fails without the fix, and the failure it gave.
 - **A change to how a screen in the README looks**: also the images from `npm run screenshots`, committed.
 - **The manifest or the service worker**: also the check on an iPad in `docs/development.md`. It needs a person, so say in the PR that it has not been done until they answer.
-- **Docs, or unit tests only**: nothing from here.
+- **Docs, or unit tests only**: nothing from here but the line below saying that nothing visible changed.
+
+Then show what changed on screen:
+
+- **A visible change**: before and after screenshots of only the views that changed, side by side.
+- **Movement, such as an animation or a loading state**: a short video, only when a still image cannot show it.
+- **Nothing visible changed**: no images, just one line saying so.
+
+An attached file is public when the repository is, so show only an invented learner. Never commit one: the README's images are separate. Save them outside the repository, in `<media>` below.
+
+Commit your work, run `git switch --detach "$(git merge-base origin/main HEAD)"`, and build and serve the app as above and save `before.png`. Then `git switch -`, build and serve it again and save `after.png`.
+
+Each `open` starts with nothing saved, so make the same clicks both times; the facts are random. For gems or past drills, `state-save <media>/state.json` after the first click, edit it as `src/model/progress.ts` allows, then `state-load` it and `reload`, on the same port.
+
+Show only what changed: use a small window, or give `screenshot` a selector to crop to one element. A video needs a window at least 500 wide. Leave out the `video` lines if you do not need one:
+
+```
+npx --no-install playwright cli open <url>
+npx --no-install playwright cli resize 500 700
+npx --no-install playwright cli click "text=6s"
+npx --no-install playwright cli video-start <media>/after.webm --size 500x700
+npx --no-install playwright cli click "text=Practise"
+npx --no-install playwright cli screenshot --filename=<media>/after.png
+npx --no-install playwright cli video-stop
+npx --no-install playwright cli close
+```
+
+Put this in the description, `<media>/body.md`. Keep the blank line above the video, which makes it a player:
+
+```markdown
+| Before                     | After                    |
+| -------------------------- | ------------------------ |
+| ![Blue keys](./before.png) | ![Red keys](./after.png) |
+
+![Recording](./after.webm)
+```
+
+Attach the files with `gh` 2.103 or later, which replaces those paths, then check them on the PR page. `gh pr edit <number>` takes the same flags. If you cannot attach them, say so in the PR and ask a person to add them.
+
+```
+gh pr create --title "<title>" --body-file <media>/body.md --attach <media>/before.png --attach <media>/after.png --attach <media>/after.webm
+```
