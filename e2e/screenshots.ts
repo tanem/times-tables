@@ -24,12 +24,14 @@ import {
   WORDS_AT,
 } from './helpers';
 
-// Writes the README's screenshots to docs/screenshots/, one per screen, from
-// an invented learner. Run with `npm run screenshots`, which builds the app
-// and runs this file alone under playwright.screenshots.config.ts; the e2e
-// config does not match it. Nothing here comes from a real learner.
+// Writes a screenshot of each screen to verify-results/screenshots/, from an
+// invented learner. The screenshots project in playwright.config.ts runs this
+// file alone. `npm run screenshots` copies what it writes to
+// docs/screenshots/ for the README. Nothing here comes from a real learner.
 
-const OUT = fileURLToPath(new URL('../docs/screenshots/', import.meta.url));
+const OUT = fileURLToPath(
+  new URL('../verify-results/screenshots/', import.meta.url),
+);
 
 // The tables the learner has on today: the 3s and 4s from the start, with
 // the 6s and then the 8s switched on along the way, so the chart marks

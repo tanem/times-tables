@@ -2,7 +2,9 @@
 
 Node 24, as pinned in `.nvmrc`. Install the dependencies with `npm ci`, then install the browsers the end-to-end tests run in with `npx playwright install chromium webkit`. Installing also sets up a `commit-msg` hook that checks each commit message against Conventional Commits.
 
-`npm run check` runs every check, in order: the Prettier format check, ESLint, `tsc --noEmit`, the Vitest tests, the production build, and the Playwright tests against the built app served by `vite preview`. `npm run dev` starts the Vite dev server. CI runs the same checks on every pull request and on every push to `main`. A failed Playwright run uploads its HTML report and traces as a workflow artifact.
+`npm run check` runs every check, in order: the Prettier format check, ESLint, `tsc --noEmit`, the Vitest tests and `npm run verify`. `npm run dev` starts the Vite dev server. CI runs the same checks on every pull request and on every push to `main`.
+
+`npm run verify` builds the app and runs the Playwright tests against it, served by `vite preview` on a free port. A test also fails on a console error, a page error or a failed request. It writes a screenshot of each screen, the HTML report and the traces of any failures to `verify-results/`, which CI uploads as a workflow artifact. [The verify skill](../.claude/skills/verify-times-tables/SKILL.md) says when to run it, how to run part of it, how to look at the app and what evidence a pull request needs.
 
 `npm run icons` regenerates the icons in `public/` from `public/icon.svg`, following `pwa-assets.config.ts`. The generated files are committed, so the script is only run when the source drawing changes.
 
@@ -10,9 +12,9 @@ The end-to-end tests cover the manifest, the precache list and an offline reload
 
 ## Screenshots
 
-`npm run screenshots` builds the app and runs `e2e/screenshots.ts` under `playwright.screenshots.config.ts`: WebKit at an iPad's portrait viewport of 820 × 1180 points at two pixels per point, against the built app served by `vite preview`. It writes the six images the README shows to `docs/screenshots/`: the Start screen, the Shop, the card, the feedback with the gem an answer paid, the end screen and the Parent view.
+`npm run screenshots` takes the screenshots that `npm run verify` takes, and copies them to `docs/screenshots/` for the README: the Start screen, the Shop, the card, the feedback with the gem an answer paid, the end screen and the Parent view. They come from `e2e/screenshots.ts`, in WebKit at an iPad's portrait viewport of 820 × 1180 points at two pixels per point.
 
-The script seeds an invented learner under the end-to-end fixtures' fixed clock and seed, so nothing in the images comes from a real learner. It is not part of `npm run check`: WebKit renders differently across platforms, so a pixel diff would flake. Regenerate the images by hand when the UI changes and commit them, as with the icons.
+The script seeds an invented learner under the end-to-end fixtures' fixed clock and seed, so nothing in the images comes from a real learner. Nothing compares the images with the committed ones: WebKit renders differently across platforms, so a pixel diff would flake. Regenerate them by hand when the UI changes and commit them, as with the icons.
 
 ## Deployment
 

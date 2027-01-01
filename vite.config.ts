@@ -36,6 +36,9 @@ const PAPER = '#fffaf0';
 
 export default defineConfig({
   base: '/times-tables/',
+  // One page and no routes, so a missing file is a 404 in dev and preview, as
+  // it is on GitHub Pages, rather than index.html with a 200.
+  appType: 'mpa',
   // Injected as literal strings and read in src/build.ts alone; declared as
   // globals in src/env.d.ts.
   define: {
