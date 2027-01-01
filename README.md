@@ -55,7 +55,7 @@ The Parent view is also where progress is erased. Erasing clears everything: eve
 
 ## Development
 
-Node 24, `npm ci`, then `npm run check` runs every check. See [docs/development.md](docs/development.md) for the scripts, the deploy, the dependency updates and the screenshots.
+Node 26, `npm ci`, then `npm run check` runs every check. See [docs/development.md](docs/development.md) for the scripts, the deploy, the dependency updates and the screenshots.
 
 ## License
 

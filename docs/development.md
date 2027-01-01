@@ -1,6 +1,6 @@
 # Development
 
-Node 24, as pinned in `.nvmrc`. Install the dependencies with `npm ci`, then install the browsers the end-to-end tests run in with `npx playwright install chromium webkit`. Installing also sets up a `commit-msg` hook that checks each commit message against Conventional Commits.
+Node 26, at the exact version in `.nvmrc`. Install the dependencies with `npm ci`, then install the browsers the end-to-end tests run in with `npx playwright install chromium webkit`. Installing also sets up a `commit-msg` hook that checks each commit message against Conventional Commits.
 
 `npm run check` runs every check, in order: the Prettier format check, ESLint, `tsc --noEmit`, the Vitest tests and `npm run verify`. `npm run dev` starts the Vite dev server. CI runs the same checks on every pull request and on every push to `main`.
 
@@ -22,7 +22,9 @@ Pushes to `main` that pass the checks deploy to GitHub Pages at https://tanem.gi
 
 ## Dependency updates
 
-Renovate opens dependency update pull requests, including majors, and merges them with a merge commit once the `check` job passes, so that job, which ends with the Playwright suite, is the only gate. Its first pull request pins every dependency to an exact version, and it also pins the workflow's actions to commit digests. It takes no release until it is 3 days old, except a fix for a vulnerability alert, which it takes at once. Alerts come from GitHub and, for direct dependencies, from the OSV database. Its pull requests carry the `internal` label, and the dependency dashboard issue lists what is pending and the OSV advisories that apply. TypeScript is capped below version 7 until typescript-eslint supports it.
+Renovate opens dependency update pull requests, following the [shared config](https://github.com/tanem/renovate-config) and the few rules in `renovate.json` that only this repository needs. It merges digest, minor, patch, pin and lock file updates with a merge commit once the `check` job passes, so for those that job is the only gate. Majors, replacements, rollbacks and the first pin of a newly added action wait for review.
+
+Every dependency is pinned to an exact version, and the workflow's actions to commit digests. Renovate takes no release until it is 3 days old, except a fix for a vulnerability alert, which it takes at once. Alerts come from GitHub and, for direct dependencies, from the OSV database. Its pull requests carry the `internal` label, and the dependency dashboard issue lists what is pending and the OSV advisories that apply. TypeScript is held below version 7 until typescript-eslint supports it. Renovate also keeps `.nvmrc` up to date within Node 26, and proposes the next major once it is LTS.
 
 ## Working with agents
 
