@@ -1,31 +1,17 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "automergeStrategy": "merge-commit",
-  "dependencyDashboardOSVVulnerabilitySummary": "all",
   "extends": [
-    "config:js-app",
-    ":automergeAll",
+    "github>tanem/renovate-config",
+    ":pinAllExceptPeerDependencies",
     ":label(internal)",
-    ":dependencyDashboard",
-    ":enableVulnerabilityAlerts",
-    ":semanticCommits",
-    "helpers:pinGitHubActionDigests"
+    ":semanticCommits"
   ],
-  "lockFileMaintenance": {
-    "enabled": true
-  },
-  "minimumReleaseAge": "3 days",
-  "osvVulnerabilityAlerts": true,
+  "automergeStrategy": "merge-commit",
   "packageRules": [
     {
-      "description": "Lock file maintenance, pin and replacement updates have no release timestamp, so requiring one would hold them as pending forever. The 3-day age still applies to the npm install that writes the lock file.",
-      "matchUpdateTypes": ["lockFileMaintenance", "pin", "replacement"],
-      "minimumReleaseAgeBehaviour": "timestamp-optional"
-    },
-    {
-      "description": "typescript-eslint does not yet support TypeScript 7. Remove this once it does.",
-      "matchPackageNames": ["typescript"],
-      "allowedVersions": "<7"
+      "description": "Merge lock file and pin updates too. The shared config leaves lock file refreshes for review because Cargo and uv ignore the three-day wait, but Renovate passes it to npm. A pin only writes the version already in the lock file into package.json.",
+      "matchUpdateTypes": ["lockFileMaintenance", "pin"],
+      "automerge": true
     }
   ]
 }
