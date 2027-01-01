@@ -17,10 +17,10 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "playwright test",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run build && npm run test:e2e",
+    "verify": "rm -rf verify-results && vite build && playwright test",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run verify",
     "prepare": "simple-git-hooks",
-    "screenshots": "vite build && playwright test --config playwright.screenshots.config.ts"
+    "screenshots": "npm run verify -- --project=screenshots && cp verify-results/screenshots/*.png docs/screenshots/"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",

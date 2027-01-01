@@ -4,6 +4,7 @@ import { test as base, expect } from '@playwright/test';
 // same timestamps.
 const SEED = 20260918;
 const TIME = '2026-01-01T09:00:00.000Z';
+const BEFORE = '2026-01-01T08:00:00.000Z';
 
 // Replaces Math.random with mulberry32 before any app code runs, which is
 // what the app's random module then reads.
@@ -78,10 +79,56 @@ const recordAudio = () => {
   window.AudioContext = RecordingContext as unknown as typeof AudioContext;
 };
 
+// What the browser reports for a request that leaving the page cut short:
+// Chromium's wording, then WebKit's, which is "cancelled" on macOS and "Load
+// request cancelled" on Linux. A test that opens the app twice can do that to
+// any file, depending on timing. The app never cancels a request itself, so
+// this hides nothing it does.
+const CANCELLED = /^net::ERR_ABORTED$|cancelled$/;
+
 export const test = base.extend<{
+  expectProblems: (problems: string[]) => void;
   fixedRandomAndClock: void;
   recordedAudio: void;
 }>({
+  // Fails every test whose page logged an error, threw one or asked for a file
+  // it did not get. A test that causes such a problem on purpose passes
+  // expectProblems the whole list, and then every one of them has to happen.
+  // It listens to the context, so in Chromium the service worker counts too.
+  expectProblems: [
+    async ({ baseURL, context }, use) => {
+      const problems: string[] = [];
+      let expected: string[] = [];
+      const nameOf = (url: string) => url.replace(baseURL ?? '', './');
+      context.on('console', (message) => {
+        if (!['assert', 'error'].includes(message.type())) return;
+        const { url } = message.location();
+        const source = url && ` (${nameOf(url)})`;
+        problems.push(`console error: ${message.text()}${source}`);
+      });
+      context.on('weberror', (webError) => {
+        problems.push(`page error: ${String(webError.error())}`);
+      });
+      context.on('requestfailed', (request) => {
+        const reason = request.failure()?.errorText ?? '';
+        if (CANCELLED.test(reason)) return;
+        problems.push(`request failed: ${nameOf(request.url())} (${reason})`);
+      });
+      context.on('response', (response) => {
+        if (response.status() < 400) return;
+        problems.push(`${response.status()}: ${nameOf(response.url())}`);
+      });
+      await use((list) => {
+        expected = list;
+      });
+      // Soft, so that a failed test is reported along with these, which often
+      // explain it.
+      expect
+        .soft(problems.sort(), 'problems in the browser')
+        .toEqual([...expected].sort());
+    },
+    { auto: true },
+  ],
   recordedAudio: [
     async ({ page }, use) => {
       await page.addInitScript(recordAudio);
@@ -93,8 +140,10 @@ export const test = base.extend<{
     async ({ page }, use) => {
       await page.addInitScript(seedRandom, SEED);
       // Puts Date, the timers, performance and animation frames under the
-      // test's control, and holds them still until a test moves them on.
-      await page.clock.install({ time: TIME });
+      // test's control, and holds them still until a test moves them on. The
+      // clock runs until it is paused, and can only be paused at a time it has
+      // not reached, so it starts well before.
+      await page.clock.install({ time: BEFORE });
       await page.clock.pauseAt(TIME);
       await use();
     },
