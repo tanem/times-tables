@@ -4,6 +4,7 @@ import { test as base, expect } from '@playwright/test';
 // same timestamps.
 const SEED = 20260918;
 const TIME = '2026-01-01T09:00:00.000Z';
+const BEFORE = '2026-01-01T08:00:00.000Z';
 
 // Replaces Math.random with mulberry32 before any app code runs, which is
 // what the app's random module then reads.
@@ -93,8 +94,10 @@ export const test = base.extend<{
     async ({ page }, use) => {
       await page.addInitScript(seedRandom, SEED);
       // Puts Date, the timers, performance and animation frames under the
-      // test's control, and holds them still until a test moves them on.
-      await page.clock.install({ time: TIME });
+      // test's control, and holds them still until a test moves them on. The
+      // clock runs until it is paused, and can only be paused at a time it has
+      // not reached, so it starts well before.
+      await page.clock.install({ time: BEFORE });
       await page.clock.pauseAt(TIME);
       await use();
     },
