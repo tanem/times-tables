@@ -4,7 +4,7 @@ Node 26, at the exact version in `.nvmrc`. Install the dependencies with `npm ci
 
 `npm run check` runs every check, in order: the Prettier format check, ESLint, `tsc --noEmit`, the Vitest tests and `npm run verify`. `npm run dev` starts the Vite dev server. CI runs the same checks on every pull request and on every push to `main`.
 
-`npm run verify` builds the app and runs the Playwright tests against it, served by `vite preview` on a free port. A test also fails on a console error, a page error or a failed request. It writes a screenshot of each screen, the HTML report and the traces of any failures to `verify-results/`, which CI uploads as a workflow artifact. [The verify skill](../.claude/skills/verify-times-tables/SKILL.md) says when to run it, how to run part of it, how to look at the app and what evidence a pull request needs.
+`npm run verify` builds the app and runs the Playwright tests against it, served by `vite preview` on a free port. A test also fails on a console error, a page error or a failed request. It writes a screenshot of each screen, the HTML report and the traces of any failures to `verify-results/`, which CI uploads as a workflow artifact. [The verify skill](../.agents/skills/verify-times-tables/SKILL.md) says when to run it, how to run part of it, how to look at the app and what evidence a pull request needs.
 
 `npm run icons` regenerates the icons in `public/` from `public/icon.svg`, following `pwa-assets.config.ts`. The generated files are committed, so the script is only run when the source drawing changes.
 
